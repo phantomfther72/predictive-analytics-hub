@@ -1,0 +1,44 @@
+# Metadata template only. Replace TODO values after verifying the exact source.
+# Keep different observation frequencies in separate experiments.
+datasets:
+  - dataset_id: namibia_cpi_monthly
+    geography: Namibia
+    target_name: consumer_price_index
+    frequency: monthly
+    file: data/raw/namibia_cpi_monthly.csv
+    date_column: date
+    target_column: value
+    unit: index_points
+    source_name: TODO
+    source_url: TODO
+    licence_or_usage: TODO
+    extraction_date: TODO
+    status: awaiting_source_and_file
+
+  - dataset_id: namibia_repo_rate
+    geography: Namibia
+    target_name: repo_rate
+    frequency: verify_from_source
+    file: data/raw/namibia_repo_rate.csv
+    date_column: date
+    target_column: value
+    unit: percent
+    source_name: Bank of Namibia
+    source_url: TODO
+    licence_or_usage: TODO
+    extraction_date: TODO
+    status: awaiting_source_and_file
+
+  - dataset_id: xauusd
+    geography: global_market
+    target_name: xauusd_close
+    frequency: verify_from_source
+    file: data/raw/xauusd.csv
+    date_column: date
+    target_column: close
+    unit: USD_per_troy_ounce
+    source_name: TODO
+    source_url: TODO
+    licence_or_usage: TODO
+    extraction_date: TODO
+    status: awaiting_source_and_file

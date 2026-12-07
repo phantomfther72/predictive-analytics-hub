@@ -1,0 +1,78 @@
+{
+  "dataset_id": "xauusd_daily_20040611_20260130",
+  "dataset_name": "XAU/USD daily OHLCV",
+  "filename": "xau_usd_ohlcv_daily.csv",
+  "classification": "user_provided_raw_dataset",
+  "source": {
+    "name": "User-provided upload; original vendor/source not confirmed",
+    "url": null,
+    "candidate_legacy_source_url": "https://www.kaggle.com/datasets/novandraanugrah/xauusd-gold-price-historical-data-2004-2024?resource=download&select=XAU_1d_data.csv",
+    "identity_note": "The row count and date span match the earlier PP-v1 XAU dataset register. This is supporting evidence only; exact source identity has not been independently established.",
+    "licence_or_usage": "Not verified. Confirm the original data provider and licence before redistribution or public repository hosting."
+  },
+  "extraction_date": "2026-12-08",
+  "frequency": "daily_observations",
+  "timezone": "UTC date stamps; source market-session timezone unverified",
+  "target_candidates": [
+    "close",
+    "open",
+    "high",
+    "low"
+  ],
+  "price_unit": "USD per troy ounce inferred from XAU/USD label; verify against original vendor metadata",
+  "volume_semantics": "Unverified; may represent provider-specific volume or tick volume. Do not interpret as centralized market volume without source documentation.",
+  "shape": {
+    "rows": 5531,
+    "columns": [
+      "date",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+    ]
+  },
+  "date_range": {
+    "start": "2004-06-11",
+    "end": "2026-01-30"
+  },
+  "integrity": {
+    "original_file_bytes": 259221,
+    "original_file_sha256": "c913df7856f96f6a0946ccdd2c1b0e3b45f80da799bb1a200459bbc706c54833",
+    "invalid_dates": 0,
+    "duplicate_dates": 0,
+    "chronological_order": true,
+    "missing_cells": 0,
+    "non_numeric_or_missing_ohlcv_cells": 0,
+    "non_finite_ohlcv_values": 0,
+    "ohlc_relationship_violations": 0,
+    "nonpositive_ohlc_values": 0,
+    "negative_volume_rows": 0,
+    "gaps_over_7_calendar_days": [
+      {
+        "from": "2025-09-12",
+        "to": "2025-10-15",
+        "calendar_days": 33
+      },
+      {
+        "from": "2026-01-13",
+        "to": "2026-01-22",
+        "calendar_days": 9
+      }
+    ]
+  },
+  "import": {
+    "package_filename": "Predictive_Pulse_XAUUSD_Dataset_Import.zip",
+    "package_sha256": "ed0d7b5365b93dbda53e562c7d8bfecd56de7c95377746d472e91bc327bbfa80",
+    "raw_data_published_to_public_github": false,
+    "reason": "Keep the raw file outside the public repository until the original source and redistribution licence are verified. The import bundle preserves the CSV unchanged and includes this manifest."
+  },
+  "training_status": "provisionally_eligible_after_source_and_gap_review",
+  "notes": [
+    "The file is raw input; no interpolation, imputation, aggregation or return transformation has been applied.",
+    "The two gaps of 33 and 9 calendar days need source-level investigation before production conclusions.",
+    "Keep this series separate from CPI and repo-rate data because the observation frequency and target definition differ.",
+    "Do not use historical PP-v1 prediction arrays as training inputs.",
+    "The series ends on 2026-01-30 and is not a current market feed."
+  ]
+}

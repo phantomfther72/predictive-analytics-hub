@@ -1,0 +1,41 @@
+name: Predictive Pulse ML Sandbox
+
+on:
+  push:
+    branches:
+      - main
+      - codex/pulse-ml-sandbox
+    paths:
+      - "ml-sandbox/**"
+      - ".github/workflows/pulse-ml-sandbox.yml"
+  pull_request:
+    paths:
+      - "ml-sandbox/**"
+      - ".github/workflows/pulse-ml-sandbox.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Validate and test model sandbox
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-sandbox
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml-sandbox/pyproject.toml
+
+      - name: Install sandbox and test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest

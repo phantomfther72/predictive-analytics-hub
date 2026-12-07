@@ -1,0 +1,45 @@
+# Metadata examples. Verify each source and licence before training or redistribution.
+# Keep different observation frequencies and target definitions in separate experiments.
+datasets:
+  - dataset_id: namibia_cpi_monthly
+    geography: Namibia
+    target_name: consumer_price_index
+    frequency: monthly
+    file: data/raw/namibia_cpi_monthly.csv
+    date_column: date
+    target_column: value
+    unit: index_points
+    source_name: TODO
+    source_url: TODO
+    licence_or_usage: TODO
+    extraction_date: TODO
+    status: awaiting_source_and_file
+
+  - dataset_id: namibia_repo_rate
+    geography: Namibia
+    target_name: repo_rate
+    frequency: verify_from_source
+    file: data/raw/namibia_repo_rate.csv
+    date_column: date
+    target_column: value
+    unit: percent
+    source_name: Bank of Namibia
+    source_url: TODO
+    licence_or_usage: TODO
+    extraction_date: TODO
+    status: awaiting_source_and_file
+
+  - dataset_id: xauusd_daily_20040611_20260130
+    geography: global_market
+    target_name: xauusd_close
+    frequency: daily
+    file: data/raw/xau_usd_ohlcv_daily.csv
+    date_column: date
+    target_column: close
+    unit: inferred_USD_per_troy_ounce_verify_source
+    source_name: user_provided_source_unconfirmed
+    source_url: TODO_VERIFY_ORIGINAL_PROVIDER
+    licence_or_usage: TODO_VERIFY_BEFORE_REDISTRIBUTION
+    extraction_date: 2026-12-08
+    manifest: config/xau_usd_ohlcv_daily.manifest.json
+    status: provisionally_eligible_after_source_and_gap_review

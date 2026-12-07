@@ -1,0 +1,102 @@
+{
+  "schema_version": "predictive-pulse-macro-feature-panel/1.0",
+  "research_origin": {
+    "programme": "PULSE/LAB Research Intelligence Scan",
+    "scan_date": "2026-11-25",
+    "research_question": "Do daily USD, real-yield, inflation-expectation, rand/USD-proxy and oil-price changes add out-of-sample information for next-observed-bar XAU/USD returns?",
+    "status": "feature_design_ready_macro_observations_required"
+  },
+  "target_dataset": {
+    "dataset_id": "xauusd_daily_20040611_20260130",
+    "target": "next_observed_XAUUSD_log_return",
+    "source_file_expected_at": "data/private/xau_usd_ohlcv_daily.csv",
+    "source_vendor_status": "unverified",
+    "raw_gold_sha256": "c913df7856f96f6a0946ccdd2c1b0e3b45f80da799bb1a200459bbc706c54833"
+  },
+  "macro_series": [
+    {
+      "series_id": "DTWEXBGS",
+      "name": "Nominal Broad U.S. Dollar Index",
+      "provider": "Board of Governors of the Federal Reserve System (US), distributed by FRED",
+      "url": "https://fred.stlouisfed.org/series/DTWEXBGS",
+      "frequency": "daily",
+      "units": "Index, January 2006=100",
+      "transformation": "log_return",
+      "feature": "broad_usd_log_return",
+      "research_rationale": "Tests whether broad U.S. dollar appreciation is associated with lower subsequent gold returns.",
+      "important_distinction": "This is the Federal Reserve nominal broad trade-weighted dollar index, not ICE DXY."
+    },
+    {
+      "series_id": "DFII10",
+      "name": "10-Year Treasury Inflation-Indexed Yield",
+      "provider": "U.S. Treasury data distributed by FRED",
+      "url": "https://fred.stlouisfed.org/series/DFII10",
+      "frequency": "daily",
+      "units": "Percent per annum",
+      "transformation": "first_difference_percentage_points",
+      "feature": "real_yield_change_pp",
+      "research_rationale": "Tests the relationship between changes in U.S. real yields and subsequent gold returns."
+    },
+    {
+      "series_id": "T10YIE",
+      "name": "10-Year Breakeven Inflation Rate",
+      "provider": "Federal Reserve Bank of St. Louis, FRED",
+      "url": "https://fred.stlouisfed.org/series/T10YIE",
+      "frequency": "daily",
+      "units": "Percent",
+      "transformation": "first_difference_percentage_points",
+      "feature": "breakeven_inflation_change_pp",
+      "research_rationale": "Tests whether changes in market-based inflation compensation add information beyond real yields and the dollar.",
+      "important_distinction": "This is a market-based breakeven measure, not a direct survey of household inflation expectations."
+    },
+    {
+      "series_id": "DEXSFUS",
+      "name": "South African Rand to U.S. Dollar Spot Exchange Rate",
+      "provider": "Board of Governors of the Federal Reserve System, H.10 Foreign Exchange Rates, distributed by FRED",
+      "url": "https://fred.stlouisfed.org/series/DEXSFUS",
+      "frequency": "daily",
+      "units": "South African rand per U.S. dollar",
+      "transformation": "log_return",
+      "feature": "nad_usd_proxy_log_return",
+      "research_rationale": "Uses the one-to-one Namibia-dollar/South-African-rand peg to proxy NAD/USD changes and test regional currency/global-risk interactions.",
+      "important_distinction": "This is a ZAR/USD observation used as an NAD/USD proxy; it is not a separately observed NAD/USD market quote."
+    },
+    {
+      "series_id": "DCOILWTICO",
+      "name": "Crude Oil Prices: West Texas Intermediate (WTI) - Cushing, Oklahoma",
+      "provider": "U.S. Energy Information Administration, distributed by FRED",
+      "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+      "frequency": "daily",
+      "units": "U.S. dollars per barrel",
+      "transformation": "log_return",
+      "feature": "wti_log_return",
+      "research_rationale": "Tests whether changes in an international oil benchmark add information as an energy-price / inflation-shock proxy.",
+      "important_distinction": "WTI is not Brent and is not a direct proxy for Namibian retail fuel prices."
+    }
+  ],
+  "alignment": {
+    "method": "backward_asof_per_series",
+    "target_availability_rule": "For target gold date t, use only macro observations dated no later than one calendar day before the preceding observed gold bar date.",
+    "maximum_observation_age_calendar_days": 7,
+    "missing_data_policy": "Keep missing as missing. No zero-fill, interpolation, forward fill beyond the stated maximum age, or synthetic observations.",
+    "evaluation_policy": "When the macro panel is supplied, all models are evaluated on the common complete-case dataset and same chronological test window."
+  },
+  "excluded_from_daily_experiment": [
+    {
+      "research_area": "Namibia mining indicators",
+      "reason": "Monthly/quarterly release frequency and data-vintage/publication timing need a separate slow-frequency design."
+    },
+    {
+      "research_area": "News-derived sentiment / text nowcasting",
+      "reason": "Needs a historically complete article dataset with original publication timestamps, source rights and a pre-registered text-to-feature method."
+    },
+    {
+      "research_area": "Volume",
+      "reason": "The user-provided XAU volume field semantics are unverified; it is not assumed to be consolidated traded volume."
+    }
+  ],
+  "distribution": {
+    "raw_macro_data_committed_to_public_repository": false,
+    "note": "Download through the included FRED downloader or provide a local merged CSV. Preserve retrieval date and SHA-256 hashes. Review original provider terms and attribution requirements before redistributing raw observations."
+  }
+}

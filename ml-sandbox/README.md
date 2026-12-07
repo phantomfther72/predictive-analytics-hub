@@ -40,7 +40,7 @@ python -m pip install -e ".[dev]"
 
 ## 2. Prepare a dataset
 
-Place a CSV in data/raw/. The minimum input is two columns: a timestamp and one numeric target.
+Place a CSV in `data/raw/`. The minimum input is two columns: a timestamp and one numeric target.
 
 Example shape:
 
@@ -53,7 +53,7 @@ date,close
 
 Use the actual observations and preserve the source's original units. Do not fill missing market days with invented prices. Do not combine daily and monthly series into one target column. Keep one dataset and one target definition per experiment.
 
-Before using a dataset, record its source name, source URL, licence/usage terms, extraction date, frequency, unit, timezone, and any transformations. The starter catalogue is in config/datasets.example.yaml. The sample catalogue is metadata only; it does not imply that data files are present.
+Before using a dataset, record its source name, source URL, licence/usage terms, extraction date, frequency, unit, timezone, and any transformations. The starter catalogue is in `config/datasets.example.yaml`. The sample catalogue is metadata only; it does not imply that data files are present.
 
 ## 3. Validate before training
 
@@ -77,9 +77,9 @@ For monthly macroeconomic data, use a minimum training window appropriate to the
 
 Each run writes:
 
-- metrics.json: metrics for each model and the experiment settings.
-- predictions.csv: timestamp, actual value, model prediction, and error for every test observation.
-- data_quality.json: validation summary, date range, and timestamp-gap diagnostics.
+- `metrics.json`: metrics for each model and the experiment settings.
+- `predictions.csv`: timestamp, actual value, model prediction, and error for every test observation.
+- `data_quality.json`: validation summary, date range, and timestamp-gap diagnostics.
 
 The lowest-MAE model is only the best model in that specific test window. Preserve all runs. Do not tune repeatedly against the final holdout and then report that same holdout as independent evidence.
 
@@ -94,15 +94,19 @@ The lowest-MAE model is only the best model in that specific test window. Preser
 7. **No automatic publishing.** This sandbox does not write forecasts to Supabase or the live application.
 8. **Reproducibility.** Keep configuration, metrics, predictions, and source metadata together for each run.
 
+## 6. Historical provenance import
+
+Three previous experiment bundles were found in the Library and indexed under `research_archive/legacy_pp_v1/`. These are marked `needs_review` and are retained for audit and reproduction planning only. Their archived observations are test slices, not complete source datasets. Do not train on their saved prediction arrays or automatically merge them into `data/raw/`.
+
+The separate raw source files have been located in the Library, but file-byte access was not available during this import. See `research_archive/README.md` for the source-file inventory and next ingestion requirement.
+
 ## Initial research queue
 
-The project catalogue reserves entries for the datasets already identified for early Predictive Pulse work:
-
 - Namibian CPI, monthly.
-- Bank of Namibia repo rate, monthly or at the source's actual observation frequency.
-- XAU/USD, market frequency as supplied by the licensed source.
+- Bank of Namibia repo rate, at the actual frequency of the source series.
+- XAU/USD, market frequency as supplied by a licensed source.
 
-These are candidate workstreams, not a claim that the corresponding raw CSV files have been loaded or audited. Start with one dataset, complete its provenance record, validate it, and establish a baseline before adding explanatory variables.
+The historical register contains unit/frequency/split warnings. Resolve those against the official source files before training. Complete each provenance record and establish new baselines using fresh, full-length source series.
 
 ## Tests
 

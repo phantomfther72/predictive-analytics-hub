@@ -23,6 +23,20 @@ Predictive Pulse is intended to produce useful, auditable market and sector inte
 
 The CLI validates one numeric time series and runs expanding-window, one-step-ahead comparisons of persistence, drift, and lagged Ridge regression. Metrics and predictions are written to an experiment folder.
 
+## Legacy research artifacts
+
+The Library contains three historical PP-v1 empirical experiment bundles for XAU/USD, Namibia repo rate, and Namibia CPI. Their metadata and audit findings are indexed in `research_archive/legacy_pp_v1/`.
+
+- All three remain `needs_review`.
+- The saved multi-step horizons are not validated due to the PP-v1 horizon defect.
+- The archived observations are test-window slices only, not full historical training datasets.
+- Repo-rate metadata reports quarterly frequency but the archived timestamps are monthly; the recorded NAD unit needs correction.
+- CPI's recorded NAD unit needs verification against the source.
+- XAU's saved test window is 2007-2008 even though the registered source series ends in 2026; investigate before relying on the split.
+- The historical source code commit, raw dataset hash, and pinned runtime were not recorded.
+
+Do not train on saved prediction arrays or use these test slices as a replacement for the full raw series. The original raw CSV/XLSX files have been located in the Library but were not accessible for raw-byte ingestion in the import session. Only use source files after they are explicitly provided in `data/raw/`, checked for licence/terms, validated, and hashed.
+
 ## Suggested next Codex tasks
 
 1. Inspect the current implementation and run the tests.

@@ -38,52 +38,57 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 ~~~
 
-## 2. Prepare a dataset
+## 2. Install the XAU/USD dataset
 
-Place a CSV in `data/raw/`. The minimum input is two columns: a timestamp and one numeric target.
+Download `Predictive_Pulse_XAUUSD_Dataset_Import.zip` from the chat and extract it at the repository root. Preserve the internal directory structure. It will install:
 
-Example shape:
+- `ml-sandbox/data/raw/xau_usd_ohlcv_daily.csv`
+- `ml-sandbox/config/xau_usd_ohlcv_daily.manifest.json`
 
-~~~csv
-date,close
-2025-01-02,2650.25
-2025-01-03,2671.40
-2025-01-06,2668.10
-~~~
-
-Use the actual observations and preserve the source's original units. Do not fill missing market days with invented prices. Do not combine daily and monthly series into one target column. Keep one dataset and one target definition per experiment.
-
-Before using a dataset, record its source name, source URL, licence/usage terms, extraction date, frequency, unit, timezone, and any transformations. The starter catalogue is in `config/datasets.example.yaml`. The sample catalogue is metadata only; it does not imply that data files are present.
+The CSV is deliberately excluded from this public GitHub repository until its original vendor and redistribution licence are confirmed. It remains an unchanged raw file in the import package.
 
 ## 3. Validate before training
 
+From the `ml-sandbox/` directory:
+
 ~~~powershell
-python -m pulse_ml.cli validate --input data/raw/your_dataset.csv --date-col date --target-col close
+python -m pulse_ml.cli validate --input data/raw/xau_usd_ohlcv_daily.csv --date-col date --target-col close
 ~~~
 
-Validation rejects invalid dates, non-numeric or non-finite target values, duplicate timestamps, and undersized datasets. It sorts observations chronologically and reports the observed date span and timestamp gaps. It does not silently impute missing values.
+The supplied XAU/USD file has 5,531 observations from 2004-06-11 to 2026-01-30. It passed structural checks for dates, duplicates, missing cells, finite OHLCV values, and OHLC relationships. Two gaps require source review: 2025-09-12 to 2025-10-15 (33 calendar days), and 2026-01-13 to 2026-01-22 (9 calendar days). Do not fill these gaps with invented prices.
 
-## 4. Run a walk-forward experiment
+The source file's vendor, redistribution licence, volume semantics, and market-session timezone have not been verified. The dataset is historical and is not a live/current feed.
+
+## 4. Run the first XAU/USD close-only baseline
 
 ~~~powershell
+python -m pulse_ml.cli backtest --input data/raw/xau_usd_ohlcv_daily.csv --date-col date --target-col close --output-dir artifacts/xauusd_daily_v0_1 --test-fraction 0.20 --min-train-size 1500 --lag 10 --ridge-alpha 1.0
+~~~
+
+This setting uses 4,424 initial training observations and evaluates the final 1,107 observations (2021-09-08 to 2026-01-30). The first run in this environment recorded:
+
+| Model | MAE | RMSE | sMAPE |
+|---|---:|---:|---:|
+| Persistence / naive | 19.1474 | 37.3493 | 0.7515% |
+| Drift | 19.1183 | 37.3138 | 0.7504% |
+| Ridge on 10 close lags | 19.3777 | 38.3808 | 0.7585% |
+
+Drift's MAE improvement over persistence is approximately 0.15%, which is marginal. Ridge lag regression underperformed persistence. This is a useful baseline, not evidence of a meaningful predictive edge. The experiment uses the close series only; OHLC and volume have not yet been used as features. The directional metric for a persistence model is zero here because it always predicts no change under the current directional-score definition.
+
+The experiment's outputs are stored under `artifacts/xauusd_daily_v0_1/` and should remain provisional until source and gap review, repeated rolling-origin evaluation, and feature experiments are completed.
+
+## 5. General validation and backtest commands
+
+For a generic dataset:
+
+~~~powershell
+python -m pulse_ml.cli validate --input data/raw/your_dataset.csv --date-col date --target-col close
 python -m pulse_ml.cli backtest --input data/raw/your_dataset.csv --date-col date --target-col close --output-dir artifacts/your_dataset --test-fraction 0.20 --min-train-size 60 --lag 5 --ridge-alpha 1.0
 ~~~
 
-The first 80% (subject to the minimum training size) is used to establish the initial history. The remaining observations are predicted one at a time. At each step, the model only sees observations dated before the observation being predicted. The training window expands as new historical observations become available.
+The pipeline rejects invalid dates, non-numeric or non-finite target values, duplicate timestamps, and undersized datasets. It sorts observations chronologically and reports timestamp-gap diagnostics. It does not silently impute missing values.
 
-For monthly macroeconomic data, use a minimum training window appropriate to the sample length. Do not copy daily-market settings blindly.
-
-## 5. Outputs
-
-Each run writes:
-
-- `metrics.json`: metrics for each model and the experiment settings.
-- `predictions.csv`: timestamp, actual value, model prediction, and error for every test observation.
-- `data_quality.json`: validation summary, date range, and timestamp-gap diagnostics.
-
-The lowest-MAE model is only the best model in that specific test window. Preserve all runs. Do not tune repeatedly against the final holdout and then report that same holdout as independent evidence.
-
-## Modelling rules
+## 6. Modelling rules
 
 1. **Chronology first.** Never use random train/test splitting for time series.
 2. **No leakage.** Every prediction must use only information available before its forecast timestamp. For macroeconomic features, future work must account for publication/release dates, not just the period the statistic describes.
@@ -94,19 +99,17 @@ The lowest-MAE model is only the best model in that specific test window. Preser
 7. **No automatic publishing.** This sandbox does not write forecasts to Supabase or the live application.
 8. **Reproducibility.** Keep configuration, metrics, predictions, and source metadata together for each run.
 
-## 6. Historical provenance import
+## 7. Historical provenance import
 
-Three previous experiment bundles were found in the Library and indexed under `research_archive/legacy_pp_v1/`. These are marked `needs_review` and are retained for audit and reproduction planning only. Their archived observations are test slices, not complete source datasets. Do not train on their saved prediction arrays or automatically merge them into `data/raw/`.
+Three previous PP-v1 experiment bundles were found in the Library and indexed under `research_archive/legacy_pp_v1/`. These are marked `needs_review` and are retained for audit and reproduction planning only. Their archived observations are test slices, not complete source datasets. Do not train on their saved prediction arrays or automatically merge them into `data/raw/`.
 
-The separate raw source files have been located in the Library, but file-byte access was not available during this import. See `research_archive/README.md` for the source-file inventory and next ingestion requirement.
+The old CPI and repo-rate source workbooks still require raw-byte ingestion and inspection. See `research_archive/README.md` for their inventory and restrictions.
 
 ## Initial research queue
 
+- XAU/USD daily close modelling, followed by carefully timestamped OHLC-derived features.
 - Namibian CPI, monthly.
 - Bank of Namibia repo rate, at the actual frequency of the source series.
-- XAU/USD, market frequency as supplied by a licensed source.
-
-The historical register contains unit/frequency/split warnings. Resolve those against the official source files before training. Complete each provenance record and establish new baselines using fresh, full-length source series.
 
 ## Tests
 

@@ -1,0 +1,68 @@
+name: XAU/USD Macro Comparison Experiment v0.2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xauusd-macro-experiment-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run-macro-experiment:
+    name: Retrieve inputs, validate, backtest and package results
+    if: github.repository == 'phantomfther72/predictive-analytics-hub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ml-sandbox
+    env:
+      # A private HTTPS direct-download URL. The value is never written to logs or artifacts.
+      XAUUSD_DATA_URL: ${{ secrets.XAUUSD_DATA_URL }}
+
+    steps:
+      - name: Check out research code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml-sandbox/pyproject.toml
+
+      - name: Install experiment and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run unit tests
+        run: python -m pytest -q
+
+      - name: Retrieve and verify private XAU/USD input
+        run: python scripts/fetch_private_xau_data.py
+
+      - name: Run macro-enabled walk-forward experiment
+        run: >-
+          python -m pulse_ml.xauusd_research_experiment
+          --input data/private/xau_usd_ohlcv_daily.csv
+          --output-dir artifacts/xauusd_research_v0_2_macro
+          --download-fred
+          --test-fraction 0.20
+          --min-train-size 1200
+          --ridge-alpha 10.0
+
+      - name: Validate common-window comparison and build safe result bundle
+        run: python scripts/package_experiment_summary.py
+
+      - name: Upload aggregate report and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-macro-comparison-v0.2-${{ github.run_id }}
+          path: ml-sandbox/artifacts/published_summary/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6

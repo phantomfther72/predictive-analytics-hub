@@ -149,3 +149,20 @@ def test_forecast_rejects_feature_cutoff_after_origin():
     record["feature_data_cutoff"] = "2026-12-15T20:01:00+00:00"
     with pytest.raises(ContractError, match="feature_data_cutoff"):
         validate_forecast_record(record)
+
+
+def test_manifest_allows_unknown_source_only_while_review_required():
+    record = _manifest()
+    record["source"]["url"] = None
+    record["source"]["licence_status"] = "unknown"
+    record["quality_status"] = "review_required"
+    validate_dataset_manifest(record)
+
+
+def test_manifest_rejects_accepted_dataset_without_verified_source_and_licence():
+    record = _manifest()
+    record["source"]["url"] = None
+    record["source"]["licence_status"] = "unknown"
+    record["quality_status"] = "accepted"
+    with pytest.raises(ContractError, match="verified_permitted"):
+        validate_dataset_manifest(record)

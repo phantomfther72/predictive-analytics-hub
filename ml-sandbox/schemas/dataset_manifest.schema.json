@@ -4,74 +4,280 @@
   "title": "Predictive Pulse Dataset Manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "dataset_id", "version", "domain", "geography", "target_name", "source", "frequency", "timezone", "unit", "availability_policy", "extraction", "integrity", "transformations", "quality_status"],
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "version",
+    "domain",
+    "geography",
+    "target_name",
+    "source",
+    "frequency",
+    "timezone",
+    "unit",
+    "availability_policy",
+    "extraction",
+    "integrity",
+    "transformations",
+    "quality_status"
+  ],
   "properties": {
-    "schema_version": {"const": "1.0.0"},
-    "dataset_id": {"type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9_.-]*$"},
-    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
-    "domain": {"type": "string", "enum": ["financial_markets", "fx_and_monetary", "global_macro", "namibia_macro", "sector_intelligence", "news_and_events"]},
-    "geography": {"type": "string", "minLength": 1},
-    "target_name": {"type": "string", "minLength": 1},
-    "is_proxy": {"type": "boolean", "default": false},
-    "proxy_for": {"type": "string"},
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "financial_markets",
+        "fx_and_monetary",
+        "global_macro",
+        "namibia_macro",
+        "sector_intelligence",
+        "news_and_events"
+      ]
+    },
+    "geography": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "is_proxy": {
+      "type": "boolean",
+      "default": false
+    },
+    "proxy_for": {
+      "type": "string"
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "url", "licence_status"],
+      "required": [
+        "name",
+        "url",
+        "licence_status"
+      ],
       "properties": {
-        "name": {"type": "string", "minLength": 1},
-        "url": {"type": "string", "format": "uri"},
-        "licence_status": {"type": "string", "enum": ["verified_permitted", "verified_restricted", "unknown", "not_applicable"]},
-        "licence_notes": {"type": "string"}
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "licence_status": {
+          "type": "string",
+          "enum": [
+            "verified_permitted",
+            "verified_restricted",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "licence_notes": {
+          "type": "string"
+        }
       }
     },
-    "frequency": {"type": "string", "enum": ["intraday", "daily", "weekly", "monthly", "quarterly", "annual", "irregular", "event"]},
-    "timezone": {"type": "string", "minLength": 1},
-    "unit": {"type": "string", "minLength": 1},
-    "currency": {"type": ["string", "null"]},
-    "market_session": {"type": ["string", "null"]},
-    "date_column": {"type": "string", "minLength": 1},
-    "value_column": {"type": "string", "minLength": 1},
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "intraday",
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "annual",
+        "irregular",
+        "event"
+      ]
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "market_session": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "date_column": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value_column": {
+      "type": "string",
+      "minLength": 1
+    },
     "availability_policy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["basis", "timestamp_column", "conservative_lag"],
+      "required": [
+        "basis",
+        "timestamp_column",
+        "conservative_lag"
+      ],
       "properties": {
-        "basis": {"type": "string", "enum": ["bar_close", "publication_time", "source_timestamp", "documented_conservative_lag"]},
-        "timestamp_column": {"type": "string", "minLength": 1},
-        "conservative_lag": {"type": ["string", "null"]},
-        "vintage_aware": {"type": "boolean"},
-        "max_staleness": {"type": ["string", "null"]}
+        "basis": {
+          "type": "string",
+          "enum": [
+            "bar_close",
+            "publication_time",
+            "source_timestamp",
+            "documented_conservative_lag"
+          ]
+        },
+        "timestamp_column": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conservative_lag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vintage_aware": {
+          "type": "boolean"
+        },
+        "max_staleness": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
-    "revision_policy": {"type": "string"},
+    "revision_policy": {
+      "type": "string"
+    },
     "extraction": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["retrieved_at"],
+      "required": [
+        "retrieved_at"
+      ],
       "properties": {
-        "retrieved_at": {"type": "string", "format": "date-time"},
-        "extractor_version": {"type": "string"},
-        "raw_filename": {"type": "string"}
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extractor_version": {
+          "type": "string"
+        },
+        "raw_filename": {
+          "type": "string"
+        }
       }
     },
     "integrity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["raw_sha256"],
+      "required": [
+        "raw_sha256"
+      ],
       "properties": {
-        "raw_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-        "row_count": {"type": "integer", "minimum": 0}
+        "raw_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "transformations": {"type": "array", "items": {"type": "object"}},
-    "quality_status": {"type": "string", "enum": ["accepted", "review_required", "rejected"]},
-    "notes": {"type": "array", "items": {"type": "string"}}
+    "transformations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "quality_status": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "review_required",
+        "rejected"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
   },
   "allOf": [
     {
-      "if": {"properties": {"is_proxy": {"const": true}}, "required": ["is_proxy"]},
-      "then": {"required": ["proxy_for"]}
+      "if": {
+        "properties": {
+          "is_proxy": {
+            "const": true
+          }
+        },
+        "required": [
+          "is_proxy"
+        ]
+      },
+      "then": {
+        "required": [
+          "proxy_for"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality_status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "quality_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "licence_status": {
+                "const": "verified_permitted"
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

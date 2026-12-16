@@ -1,0 +1,31 @@
+research_universe:
+  version: "1.0.0"
+  policy: "all domains are eligible for research registration; each target remains an independent experiment"
+
+  tracks:
+    financial_markets:
+      targets: [xauusd_close_daily, btcusd_daily, ustec_daily]
+      status: staged_by_source_readiness
+    fx_and_monetary:
+      targets: [broad_usd_index, usd_zar_proxy, namibia_repo_rate, nad_fx_context]
+      status: source_verification_required
+      proxy_rules:
+        - "USD/ZAR is not NAD/USD and must remain labelled as a regional proxy."
+    global_macro:
+      candidates: [DTWEXBGS, DFII10, T10YIE, DCOILWTICO]
+      status: source_and_release_time_verification_required
+    namibia_macro:
+      targets: [namibia_cpi, namibia_repo_rate]
+      status: raw_source_unit_frequency_and_definition_review_required
+    sector_intelligence:
+      sectors: [mining, agriculture, housing, tourism, energy, green_hydrogen, health, education]
+      status: indicator_definition_and_source_design_required
+    news_and_events:
+      sources: [official_statistical_releases, central_bank_communications, sector_and_business_news]
+      status: event_schema_and_publication_time_required
+
+  target_isolation:
+    - "Do not combine unrelated target series into one supervised target."
+    - "Do not merge daily, monthly, quarterly, or irregular data without a documented point-in-time feature alignment."
+    - "Do not use historical prediction arrays as raw observations."
+    - "Do not infer a target unit from a filename or informal label."

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predictive-pulse.local/schemas/observation.schema.json",
+  "title": "Predictive Pulse Point-in-Time Observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataset_id", "dataset_version", "observation_time", "available_at", "retrieved_at", "value", "unit", "source_url", "quality_status"],
+  "properties": {
+    "dataset_id": {"type": "string", "minLength": 1},
+    "dataset_version": {"type": "string", "minLength": 1},
+    "observation_time": {"type": "string", "format": "date-time"},
+    "available_at": {"type": "string", "format": "date-time"},
+    "published_at": {"type": ["string", "null"], "format": "date-time"},
+    "retrieved_at": {"type": "string", "format": "date-time"},
+    "value": {"type": ["number", "null"]},
+    "unit": {"type": "string", "minLength": 1},
+    "revision_id": {"type": ["string", "null"]},
+    "source_url": {"type": "string", "format": "uri"},
+    "quality_status": {"type": "string", "enum": ["accepted", "review_required", "rejected", "missing"]},
+    "missing_reason": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"quality_status": {"const": "missing"}}, "required": ["quality_status"]},
+      "then": {"properties": {"value": {"type": "null"}}, "required": ["missing_reason"]}
+    }
+  ]
+}

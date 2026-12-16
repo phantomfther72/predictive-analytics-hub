@@ -1,0 +1,105 @@
+architecture:
+  id: pulse_quant_hybrid
+  version: "1.0.0"
+  status: research_only
+  research_direction: hybrid
+  universe_scope: all
+  execution_profile: cpu_first
+
+  isolation:
+    allowed_root: ml-sandbox/
+    production_supabase: false
+    automatic_forecast_publish: false
+    modify_frontend: false
+    modify_production_schema: false
+    modify_edge_functions: false
+    commit_raw_restricted_data: false
+
+  evaluation:
+    primary_protocol: expanding_window_one_step_ahead
+    secondary_protocol: repeated_rolling_origin
+    random_time_series_split: false
+    mandatory_baselines:
+      - persistence
+      - drift
+    metrics:
+      - mae
+      - rmse
+      - smape_pct
+      - directional_accuracy_pct
+    require_per_fold_metrics: true
+    require_feature_availability_audit: true
+
+  domains:
+    - financial_markets
+    - fx_and_monetary
+    - global_macro
+    - namibia_macro
+    - sector_intelligence
+    - news_and_events
+
+  initial_targets:
+    - target_id: xauusd_close_daily
+      dataset_id: xauusd_daily_20040611_20260130
+      status: review_required
+      reason: source_licence_timezone_and_gaps_require_review
+    - target_id: btcusd_daily
+      status: awaiting_verified_raw_source
+    - target_id: ustec_daily
+      status: awaiting_verified_raw_source
+    - target_id: namibia_cpi
+      status: awaiting_raw_source_unit_and_definition_review
+    - target_id: namibia_repo_rate
+      status: awaiting_raw_source_frequency_and_unit_review
+
+  macro_feature_candidates:
+    - series_id: DTWEXBGS
+      description: broad_trade_weighted_usd_index
+      status: verify_source_and_availability
+    - series_id: DFII10
+      description: us_10y_real_yield
+      status: verify_source_and_availability
+    - series_id: T10YIE
+      description: us_10y_breakeven_inflation
+      status: verify_source_and_availability
+    - series_id: DEXSFUS
+      description: usd_zar_regional_proxy_not_nad_usd
+      is_proxy: true
+      status: verify_source_and_availability
+    - series_id: DCOILWTICO
+      description: wti_spot_price
+      status: verify_source_and_availability
+
+  model_families:
+    baseline:
+      - persistence
+      - drift
+    statistical:
+      - ridge
+      - autoregressive
+    regime:
+      - rule_based_volatility_state
+      - gaussian_hmm_optional
+    nonlinear:
+      - random_forest_cpu
+      - histogram_gradient_boosting_cpu
+    ensemble:
+      - equal_weight
+      - inverse_error
+      - rolling_out_of_fold_stacking
+      - regime_conditioned
+    probabilistic:
+      - quantile_regression
+      - conformal_intervals
+    later_research_only:
+      - pretrained_time_series_foundation_models
+      - news_event_nlp
+      - residual_statistical_arbitrage
+
+  promotion:
+    require_multiple_chronological_windows: true
+    require_baseline_comparison: true
+    require_reproducibility: true
+    require_provenance_and_licence_review: true
+    require_documented_limitations: true
+    production_approval_is_separate: true

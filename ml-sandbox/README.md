@@ -126,3 +126,28 @@ The tests use generated deterministic values to verify code behaviour only. They
 - Add repeated rolling-origin evaluation and benchmark stability checks.
 - Define a forecast contract that maps cleanly to Predictive Pulse's existing forecasts records.
 - Add an explicit, separately secured export adapter only after model governance and review are agreed.
+
+
+## PULSE QUANT hybrid architecture (v1.0)
+
+The next research stage is specified in:
+
+- `docs/PULSE_QUANT_ARCHITECTURE.md` — architecture, research tracks, modelling rules, CPU profile, isolation and promotion gates.
+- `docs/DATA_CONTRACTS.md` — dataset, point-in-time observation, experiment and forecast contracts.
+- `docs/EXPERIMENT_ROADMAP.md` — staged experiment sequence and exit criteria.
+- `config/pulse_quant_architecture.yaml` — machine-readable architecture and evaluation defaults.
+- `config/research_universe.yaml` — all-domain research track inventory and target-isolation rules.
+- `schemas/` — JSON Schema contracts for dataset manifests, observations, experiments and forecasts.
+
+Lightweight runtime guards are available in `pulse_ml.contracts`:
+
+~~~python
+from pulse_ml.contracts import validate_dataset_manifest, validate_observation
+
+validate_dataset_manifest(manifest)
+validate_observation(observation)
+~~~
+
+The runtime guards enforce high-risk invariants without adding dependencies. The JSON Schemas define the broader interchange shape. Run `pytest` to execute both the existing baseline tests and the new contract tests.
+
+All PULSE QUANT outputs remain research-only. The architecture does not connect to production Supabase, change production schemas, or publish forecasts. The legacy PP-v1 archive remains unchanged and `needs_review`.

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://predictive-pulse.local/schemas/forecast_record.schema.json",
+  "title": "Predictive Pulse Research Forecast",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["forecast_id", "target_id", "unit", "forecast_origin", "target_timestamp", "horizon", "model_id", "model_version", "experiment_id", "training_data_cutoff", "feature_data_cutoff", "prediction", "generated_at", "status"],
+  "properties": {
+    "forecast_id": {"type": "string", "minLength": 1},
+    "target_id": {"type": "string", "minLength": 1},
+    "instrument_or_geography": {"type": "string"},
+    "unit": {"type": "string", "minLength": 1},
+    "forecast_origin": {"type": "string", "format": "date-time"},
+    "target_timestamp": {"type": "string", "format": "date-time"},
+    "horizon": {"type": "string", "minLength": 1},
+    "model_id": {"type": "string"},
+    "model_version": {"type": "string"},
+    "experiment_id": {"type": "string"},
+    "training_data_cutoff": {"type": "string", "format": "date-time"},
+    "feature_data_cutoff": {"type": "string", "format": "date-time"},
+    "prediction": {"type": "number"},
+    "lower_quantile": {"type": ["number", "null"]},
+    "upper_quantile": {"type": ["number", "null"]},
+    "probability_positive": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "status": {"type": "string", "enum": ["research_only", "review_required", "approved_for_external_use"]}
+  }
+}

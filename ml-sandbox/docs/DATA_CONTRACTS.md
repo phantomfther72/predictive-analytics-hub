@@ -16,7 +16,7 @@
 
 Required identity and semantics:
 - `schema_version`, `dataset_id`, `version`, `domain`, `geography`, `target_name`
-- `source.name`, `source.url`, `source.licence_status`
+- `source.name`, `source.url` (nullable only while under review), `source.licence_status`
 - `frequency`, `timezone`, `unit`, `date_column`, `value_column`
 - `availability_policy`, `extraction.retrieved_at`, `integrity.raw_sha256`
 - `transformations`, `quality_status`
@@ -96,7 +96,7 @@ Forecasts remain research-only until an independent approval process exists. No 
 - `rejected`: invalid or unsuitable; excluded from modelling.
 - `missing`: an expected observation is absent; retained in quality reporting.
 
-A structural pass does not prove scientific validity or licensing permission.
+An unknown source URL/licence may be recorded only with `quality_status: review_required`; an accepted dataset requires a source URL and `verified_permitted` licence status. A structural pass does not prove scientific validity.
 
 ## 8. Proxy and unit policy
 

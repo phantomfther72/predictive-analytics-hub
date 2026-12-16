@@ -50,7 +50,7 @@ def validate_dataset_manifest(record: Mapping[str, Any]) -> None:
     source = record["source"]
     if not isinstance(source, Mapping):
         raise ContractError(f"{label}.source must be an object")
-    _required(source, ("name", "url", "licence_status"), f"{label}.source")
+    _required(source, ("name", "licence_status"), f"{label}.source")
     if source["licence_status"] not in {
         "verified_permitted", "verified_restricted", "unknown", "not_applicable"
     }:
@@ -65,6 +65,11 @@ def validate_dataset_manifest(record: Mapping[str, Any]) -> None:
         raise ContractError(f"{label} proxy datasets must declare proxy_for")
     if record["quality_status"] not in {"accepted", "review_required", "rejected"}:
         raise ContractError(f"{label}.quality_status is invalid")
+    if record["quality_status"] == "accepted":
+        if not source.get("url") or source["licence_status"] != "verified_permitted":
+            raise ContractError(
+                f"{label} accepted datasets require a source URL and verified_permitted licence"
+            )
 
 
 def validate_observation(record: Mapping[str, Any]) -> None:
